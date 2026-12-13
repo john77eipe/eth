@@ -1,0 +1,14 @@
+eth:
+  outputs:
+    ci:
+      account: MMHYLDT-HP52102
+      database: CICD
+      private_key_path: "{{ env_var('DBT_PRIVATE_KEY_PATH') }}"
+      role: SYSADMIN
+      schema: CI_SCHEMA
+      threads: 1
+      type: snowflake
+      user: jeipe
+      warehouse: COMPUTE_WH
+      query_tag: '{"app":"dbt", "env":"cicd"}'
+  target: ci

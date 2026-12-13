@@ -1,0 +1,53 @@
+version: 2
+
+models:
+
+    - name: stg_transactions
+      description: >
+        Staging model for Ethereum transactions
+        this is a minor test to see if the dbt test works
+        Also facinating to see you could write without quotes
+      columns:
+        - name: hash
+          description: Unique identifier for the transaction
+          tests:
+            - not_null
+        - name: block_number
+          description: The block number in which the transaction was included
+          tests:
+            - not_null
+
+    - name: stablecoin_activity_per_day
+      latest_version: 2
+      config:
+        contract:
+          enforced: true
+          alias_types: true
+      columns:
+        - name: date
+          data_type: date
+          description: ""
+        - name: token_address
+          data_type: varchar
+          description: ""
+        - name: type
+          data_type: varchar
+          description: ""
+        - name: symbol
+          data_type: varchar
+          description: ""
+        - name: total_usd_value
+          data_type: float
+          description: ""
+        
+      versions:
+         
+        - v: 1
+          # Matches what's above -- nothing more needed
+        
+        - v: 2
+          # Removed a column -- this is the breaking change!
+          columns:
+          # This means: use the 'columns' list from above, but exclude country_name
+          - include: all
+            exclude: [token_address, symbol]
