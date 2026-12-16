@@ -1,14 +1,25 @@
 eth:
   outputs:
     ci:
-      account: MMHYLDT-HP52102
+      account: "{{ env_var('DBT_SNOWFLAKE_IDENTIFIER') }}"
       database: CICD
       private_key_path: "{{ env_var('DBT_PRIVATE_KEY_PATH') }}"
-      role: SYSADMIN
-      schema: CI_SCHEMA
+      role: "{{ env_var('DBT_SNOWFLAKE_ROLE') }}"
+      schema: "{{ env_var('DBT_SCHEMA') }}"
       threads: 1
       type: snowflake
-      user: jeipe
+      user: "{{ env_var('DBT_SNOWFLAKE_USER') }}"
       warehouse: COMPUTE_WH
       query_tag: '{"app":"dbt", "env":"cicd"}'
+    prod:
+      account: "{{ env_var('DBT_SNOWFLAKE_IDENTIFIER') }}"
+      database: PROD
+      private_key_path: "{{ env_var('DBT_PRIVATE_KEY_PATH') }}"
+      role: "{{ env_var('DBT_SNOWFLAKE_ROLE') }}"
+      schema: PROD_SCHEMA
+      threads: 1
+      type: snowflake
+      user: "{{ env_var('DBT_SNOWFLAKE_USER') }}"
+      warehouse: COMPUTE_WH
+      query_tag: '{"app":"dbt", "env":"prod"}'
   target: ci
