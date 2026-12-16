@@ -10,7 +10,7 @@ left join {{ ref('stablecoins')}} s
 on t.token_address = s.contract_address
 where s.contract_address is not null
 
---where lower(t.token_address) in ( {{valid_stablecoin_addresses() }} )
+{# where lower(t.token_address) in ( {{ valid_stablecoin_addresses() }} ) #}
 
 group by 
 t.date,
