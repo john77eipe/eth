@@ -10,12 +10,31 @@ models:
       columns:
         - name: hash
           description: Unique identifier for the transaction
-          tests:
+          data_tests:
             - not_null
         - name: block_number
           description: The block number in which the transaction was included
-          tests:
+          data_tests:
             - not_null
+            # Example of severity: warn. A block holds many transactions, so
+            # this finds duplicates and reports them without failing the run.
+            - unique:
+                config:
+                  severity: warn
+            # Deliberately mismatched (block_number vs. transaction_hash):
+            # an example of a failing test with severity: warn, which reports
+            # failing rows as a warning without failing the run.
+            # Note: severity does not soften SQL errors, such as a type conversion.
+            - relationships:
+                to: ref('stg_token_transfers')
+                field: transaction_hash
+                # will let the workflow run even if this test fails
+                severity: warn
+                config:
+                  store_failures: true
+                  store_failures_as: table
+                  where: date > current_date - 25
+
 
     - name: stablecoin_activity_per_day
       latest_version: 2
@@ -51,3 +70,31 @@ models:
           # This means: use the 'columns' list from above, but exclude country_name
           - include: all
             exclude: [token_address, symbol]
+            
+    - name: transactions_enriched
+      columns:
+        - name: value
+          data_tests:
+            - assert_value_amount_positive:
+                field: block_number
+
+unit_tests:
+  - name: test_is_valid_transaction_category_breakdown
+    model: transactions_enriched
+    overrides:
+      macros:
+        # unit test this model in "full refresh" mode
+        is_incremental: false 
+    given:
+      - input: ref('stg_transactions')
+        rows:
+        - {receipt_contract_address: 'bla'}
+
+      - input: ref('token_transfer_aggs')
+        format: sql
+        rows: |
+          select 'bla' as transaction_hash, 1 as token_transfer_count
+
+    expect:
+      rows:
+        - {transaction_category: 'contract_creation'}
