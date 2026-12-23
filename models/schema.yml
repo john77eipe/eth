@@ -16,7 +16,15 @@ models:
           description: The block number in which the transaction was included
           data_tests:
             - not_null
-            - unique
+            # Example of severity: warn. A block holds many transactions, so
+            # this finds duplicates and reports them without failing the run.
+            - unique:
+                config:
+                  severity: warn
+            # Deliberately mismatched (block_number vs. transaction_hash):
+            # an example of a failing test with severity: warn, which reports
+            # failing rows as a warning without failing the run.
+            # Note: severity does not soften SQL errors, such as a type conversion.
             - relationships:
                 to: ref('stg_token_transfers')
                 field: transaction_hash
