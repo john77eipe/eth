@@ -11,4 +11,8 @@ sources:
       - name: contracts
         identifier: contracts # this is superfluous since the table name is the same as the source name
       - name: transactions
+        columns:
+            - name: hash
+              data_tests:
+                - unique
       - name: token_transfers
