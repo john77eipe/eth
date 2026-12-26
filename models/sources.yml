@@ -7,6 +7,10 @@ sources:
     #   schema: true
     database: eth
     schema: eth_schema
+    freshness: 
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 40, period: day}
+    loaded_at_field: to_timestamp(date) 
     tables:
       - name: contracts
         identifier: contracts # this is superfluous since the table name is the same as the source name
