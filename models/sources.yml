@@ -20,3 +20,9 @@ sources:
               data_tests:
                 - unique
       - name: token_transfers
+      
+  - name: airbnb_models
+    database: airbnb  
+    schema: airbnb_schema
+    tables:
+      - name: apartment_listings
